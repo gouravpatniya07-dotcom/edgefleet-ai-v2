@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0c0e12" />
+    <title>EdgeFleet Mobile Dispatcher</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0c0e12;
+        --panel: #12151c;
+        --card: #171b24;
+        --card-hover: #1e232e;
+        --border: #252a35;
+        --border-strong: #343b4a;
+        --text: #eceff4;
+        --text-sec: #9ba3b2;
+        --text-muted: #687182;
+        --blue: #2563eb;
+        --green: #10b981;
+        --amber: #f59e0b;
+        --purple: #8b5cf6;
+        --cyan: #06b6d4;
+        --red: #ef4444;
+        --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html, body {
+        width: 100%;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      #mobile-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        max-width: 540px;
+        margin: 0 auto;
+        background: var(--bg);
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+
+      /* Top Header */
+      .m-header {
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .m-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .m-logo {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: #1c222e;
+        border: 1px solid var(--border-strong);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .m-brand-text h1 {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+      }
+
+      .m-brand-text p {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .m-conn-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .pill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text-sec);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .pill-badge.ok {
+        background: rgba(16, 185, 129, 0.12);
+        border-color: rgba(16, 185, 129, 0.3);
+        color: #34d399;
+      }
+
+      .pill-badge.warn {
+        background: rgba(245, 158, 11, 0.12);
+        border-color: rgba(245, 158, 11, 0.3);
+        color: #fbbf24;
+      }
+
+      .pill-badge.err {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.3);
+        color: #f87171;
+      }
+
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        flex-shrink: 0;
+      }
+
+      button {
+        font-family: var(--font-sans);
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        border-radius: 7px;
+        font-weight: 500;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background 0.12s ease, border-color 0.12s ease;
+      }
+
+      button:active {
+        opacity: 0.85;
+      }
+
+      .btn-ble {
+        padding: 5px 9px;
+        font-size: 11px;
+      }
+
+      .btn-ble.connected {
+        background: rgba(6, 182, 212, 0.14);
+        border-color: rgba(6, 182, 212, 0.45);
+        color: #22d3ee;
+      }
+
+      /* Summary Strip */
+      .m-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        padding: 10px 14px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .sum-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 7px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .sum-label {
+        font-size: 10px;
+        color: var(--text-muted);
+      }
+
+      .sum-val {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      /* Main Scroll Content */
+      .m-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .section-title {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* Selectable Option Grid */
+      .opt-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .opt-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .opt-btn {
+        padding: 10px 9px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text-sec);
+        font-size: 12px;
+        font-weight: 500;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        text-align: left;
+        white-space: normal;
+      }
+
+      .opt-btn strong {
+        color: var(--text);
+        font-size: 12px;
+      }
+
+      .opt-btn small {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--text-muted);
+      }
+
+      .opt-btn.selected-green {
+        border-color: var(--green);
+        background: rgba(16, 185, 129, 0.12);
+      }
+
+      .opt-btn.selected-purple {
+        border-color: var(--purple);
+        background: rgba(139, 92, 246, 0.14);
+      }
+
+      .opt-btn.selected-blue {
+        border-color: #3b82f6;
+        background: rgba(37, 99, 235, 0.16);
+      }
+
+      .opt-btn.selected-amber {
+        border-color: var(--amber);
+        background: rgba(245, 158, 11, 0.14);
+      }
+
+      .m-input {
+        width: 100%;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 10px 11px;
+        color: var(--text);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        outline: none;
+      }
+
+      .m-input:focus {
+        border-color: #3b82f6;
+      }
+
+      .btn-submit-order {
+        width: 100%;
+        padding: 13px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        background: var(--blue);
+        border-color: #3b82f6;
+        color: #fff;
+        border-radius: 9px;
+      }
+
+      .btn-submit-order:hover {
+        background: #1d4ed8;
+      }
+
+      /* Robot Status Card */
+      .robot-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .r-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .r-id-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .r-tag {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 5px;
+      }
+
+      .r-name {
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+
+      .r-state {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 5px;
+        text-transform: uppercase;
+      }
+
+      .st-navigating { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.28); }
+      .st-yielding { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+      .st-detouring { background: rgba(129, 140, 248, 0.14); color: #a5b4fc; border: 1px solid rgba(129, 140, 248, 0.3); }
+      .st-blocked { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+      .st-charging { background: rgba(6, 182, 212, 0.14); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+
+      .r-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 8px 9px;
+      }
+
+      .r-kv {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .r-k {
+        font-size: 9.5px;
+        color: var(--text-muted);
+      }
+
+      .r-v {
+        font-size: 11.5px;
+        font-weight: 500;
+        font-family: var(--font-mono);
+        color: var(--text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .batt-bar-track {
+        height: 6px;
+        background: #232834;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .batt-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 0.25s ease;
+      }
+
+      .r-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .r-act-btn {
+        padding: 7px 6px;
+        font-size: 11px;
+        background: var(--bg);
+      }
+
+      /* Order Queue Cards */
+      .order-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 11px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .ord-route {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .ord-badge-pickup { color: #34d399; }
+      .ord-badge-drop { color: #c4b5fd; }
+
+      /* Fixed Bottom Navigation */
+      .m-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        padding: 7px 10px;
+        background: var(--panel);
+        border-top: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .nav-tab {
+        padding: 8px 6px;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        color: var(--text-muted);
+        flex-direction: column;
+        gap: 3px;
+        font-size: 11px;
+      }
+
+      .nav-tab.active {
+        background: #1c212c;
+        border-color: var(--border-strong);
+        color: #fff;
+      }
+
+      .m-toast {
+        position: fixed;
+        bottom: 74px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1c222e;
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        font-size: 12px;
+        padding: 8px 14px;
+        border-radius: 7px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        z-index: 50;
+        white-space: nowrap;
+        display: none;
+      }
+
+      .ble-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 11.5px;
+        color: var(--text-sec);
+      }
+
+      .ui-icon {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="mobile-shell">
+      <header class="m-header">
+        <div class="m-brand">
+          <div class="m-logo">
+            <svg class="ui-icon" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/></svg>
+          </div>
+          <div class="m-brand-text">
+            <h1>EdgeFleet Mobile</h1>
+            <p id="hdr-sub">Waiting for dashboard...</p>
+          </div>
+        </div>
+        <div class="m-conn-group">
+          <span class="pill-badge warn" id="ws-badge"><span class="dot"></span> <span id="ws-label">Connecting</span></span>
+          <button class="btn-ble" id="btn-ble-connect" title="Pair Bluetooth BLE Robot">
+            <svg class="ui-icon" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg>
+            <span id="ble-label">BLE</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="m-summary">
+        <div class="sum-box">
+          <span class="sum-label">Robots</span>
+          <span class="sum-val" id="sum-robots">0</span>
+        </div>
+        <div class="sum-box">
+          <span class="sum-label">Active</span>
+          <span class="sum-val" id="sum-active" style="color:#34d399;">0</span>
+        </div>
+        <div class="sum-box">
+          <span class="sum-label">Charging</span>
+          <span class="sum-val" id="sum-charging" style="color:#22d3ee;">0</span>
+        </div>
+        <div class="sum-box">
+          <span class="sum-label">Orders</span>
+          <span class="sum-val" id="sum-orders" style="color:#a78bfa;">0</span>
+        </div>
+      </section>
+
+      <main class="m-content">
+        <!-- TAB 1: ASSIGN TASK -->
+        <section id="tab-assign" class="tab-view" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card">
+            <div>
+              <div class="section-title">1. Choose Pickup Point</div>
+              <div class="opt-grid-3" id="pickup-grid"></div>
+            </div>
+
+            <div>
+              <div class="section-title">2. Choose Drop Point</div>
+              <div class="opt-grid-3" id="dropoff-grid"></div>
+            </div>
+
+            <div>
+              <div class="section-title">3. Assign Robot</div>
+              <div class="opt-grid" id="robot-grid"></div>
+            </div>
+
+            <div>
+              <div class="section-title">4. Priority</div>
+              <div class="opt-grid-3" id="priority-grid">
+                <button type="button" class="opt-btn selected-amber" data-priority="3">
+                  <strong>Normal</strong>
+                  <small>Priority 3</small>
+                </button>
+                <button type="button" class="opt-btn" data-priority="4">
+                  <strong>Rush Order</strong>
+                  <small>Priority 4</small>
+                </button>
+                <button type="button" class="opt-btn" data-priority="5">
+                  <strong>Urgent</strong>
+                  <small>Priority 5</small>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="section-title">Order Note (Optional)</div>
+              <input id="order-note" class="m-input" type="text" placeholder="e.g. Table 4 Tray, Express Tote #12" />
+            </div>
+
+            <button type="button" class="btn-submit-order" id="btn-submit-order">
+              <svg class="ui-icon" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              Assign Task to 3D Fleet
+            </button>
+          </div>
+
+          <div class="ble-box" id="ble-status-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="color:var(--text);">Hardware Bluetooth (BLE) Link</strong>
+              <span id="ble-support-tag" style="font-family:var(--font-mono); font-size:10px;">Checking...</span>
+            </div>
+            <div id="ble-device-info">
+              Orders sync live to the 3D/2D Dashboard over Wi-Fi WebSocket. On Android Chrome, tap <strong>BLE</strong> above to also pair a physical ESP32 BLE robot.
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: LIVE FLEET -->
+        <section id="tab-fleet" class="tab-view" style="display:none; flex-direction:column; gap:10px;">
+          <div id="mobile-fleet-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </section>
+
+        <!-- TAB 3: ORDERS QUEUE -->
+        <section id="tab-orders" class="tab-view" style="display:none; flex-direction:column; gap:10px;">
+          <div id="mobile-orders-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </section>
+      </main>
+
+      <nav class="m-bottom-nav">
+        <button class="nav-tab active" data-view="assign">
+          <svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Assign Task
+        </button>
+        <button class="nav-tab" data-view="fleet">
+          <svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="8" cy="18" r="2"/><circle cx="16" cy="18" r="2"/></svg>
+          Robots &amp; Power
+        </button>
+        <button class="nav-tab" data-view="orders">
+          <svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Orders
+        </button>
+      </nav>
+    </div>
+
+    <div class="m-toast" id="m-toast"></div>
+
+    <script type="module">
+      import { apiUrl, wsUrl, isSplitDeployment } from '/src/backend-config.ts';
+      (function () {
+        'use strict';
+
+        const DEFAULT_STATIONS = [
+          { id: 'PICKUP_1', name: 'Inbound Bay 1', type: 'pickup' },
+          { id: 'PICKUP_2', name: 'Inbound Bay 2', type: 'pickup' },
+          { id: 'PICKUP_3', name: 'Inbound Bay 3', type: 'pickup' },
+          { id: 'DROPOFF_1', name: 'Packing Dock 1', type: 'dropoff' },
+          { id: 'DROPOFF_2', name: 'Packing Dock 2', type: 'dropoff' },
+          { id: 'DROPOFF_3', name: 'Packing Dock 3', type: 'dropoff' },
+          { id: 'CHARGE_1', name: 'Fast Charger 1', type: 'charge' },
+          { id: 'CHARGE_2', name: 'Fast Charger 2', type: 'charge' }
+        ];
+
+        let state = {
+          fleet: [],
+          stations: DEFAULT_STATIONS,
+          orders: [],
+          dashboardConnected: false
+        };
+
+        let selectedPickup = 'PICKUP_1';
+        let selectedDropoff = 'DROPOFF_1';
+        let selectedRobot = 'AUTO';
+        let selectedPriority = 3;
+        let ws = null;
+
+        // Web Bluetooth state (Nordic UART + common BLE GATT service UUIDs)
+        let bleDevice = null;
+        let bleTxChar = null;
+        const BLE_UART_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+        const BLE_UART_RX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+
+        function showToast(msg) {
+          const el = document.getElementById('m-toast');
+          if (!el) return;
+          el.textContent = msg;
+          el.style.display = 'block';
+          clearTimeout(el._timer);
+          el._timer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+        }
+
+        function esc(s) {
+          return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // Tab Navigation
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-view').forEach(v => (v.style.display = 'none'));
+            btn.classList.add('active');
+            const view = document.getElementById(`tab-${btn.dataset.view}`);
+            if (view) view.style.display = 'flex';
+          });
+        });
+
+        // Priority selector
+        document.querySelectorAll('#priority-grid [data-priority]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedPriority = parseInt(btn.dataset.priority, 10);
+            document.querySelectorAll('#priority-grid [data-priority]').forEach(b => b.classList.remove('selected-amber'));
+            btn.classList.add('selected-amber');
+          });
+        });
+
+        function renderStationSelectors() {
+          const stations = state.stations && state.stations.length > 0 ? state.stations : DEFAULT_STATIONS;
+          const pickups = stations.filter(s => s.type === 'pickup');
+          const dropoffs = stations.filter(s => s.type === 'dropoff');
+
+          if (pickups.length > 0 && !pickups.some(p => p.id === selectedPickup)) {
+            selectedPickup = pickups[0].id;
+          }
+          if (dropoffs.length > 0 && !dropoffs.some(d => d.id === selectedDropoff)) {
+            selectedDropoff = dropoffs[0].id;
+          }
+
+          const pGrid = document.getElementById('pickup-grid');
+          if (pGrid) {
+            pGrid.innerHTML = pickups.map((p, idx) => `
+              <button type="button" class="opt-btn ${p.id === selectedPickup ? 'selected-green' : ''}" data-pick="${esc(p.id)}">
+                <strong>${p.id.startsWith('PICKUP_') ? 'Pickup ' + (idx + 1) : esc(p.name)}</strong>
+                <small>${esc(p.name)}</small>
+              </button>
+            `).join('');
+            pGrid.querySelectorAll('[data-pick]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                selectedPickup = btn.dataset.pick;
+                renderStationSelectors();
+              });
+            });
+          }
+
+          const dGrid = document.getElementById('dropoff-grid');
+          if (dGrid) {
+            dGrid.innerHTML = dropoffs.map((d, idx) => `
+              <button type="button" class="opt-btn ${d.id === selectedDropoff ? 'selected-purple' : ''}" data-drop="${esc(d.id)}">
+                <strong>${d.id.startsWith('DROPOFF_') ? 'Drop ' + (idx + 1) : esc(d.name)}</strong>
+                <small>${esc(d.name)}</small>
+              </button>
+            `).join('');
+            dGrid.querySelectorAll('[data-drop]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                selectedDropoff = btn.dataset.drop;
+                renderStationSelectors();
+              });
+            });
+          }
+        }
+
+        function renderRobotSelector() {
+          const rGrid = document.getElementById('robot-grid');
+          if (!rGrid) return;
+          const robots = state.fleet || [];
+          const autoCard = `
+            <button type="button" class="opt-btn ${selectedRobot === 'AUTO' ? 'selected-blue' : ''}" data-rob="AUTO" style="grid-column: span 2;">
+              <strong>Auto-Assign Best Robot</strong>
+              <small>Picks closest free high-battery AMR automatically</small>
+            </button>
+          `;
+          const botCards = robots.map(r => `
+            <button type="button" class="opt-btn ${selectedRobot === r.id ? 'selected-blue' : ''}" data-rob="${esc(r.id)}">
+              <strong>${esc(r.id)} · ${esc(r.name)}</strong>
+              <small>${Math.round(r.battery)}% · ${esc(r.state)}</small>
+            </button>
+          `).join('');
+          rGrid.innerHTML = autoCard + botCards;
+          rGrid.querySelectorAll('[data-rob]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              selectedRobot = btn.dataset.rob;
+              renderRobotSelector();
+            });
+          });
+        }
+
+        function renderSummaryAndHeader() {
+          const robots = state.fleet || [];
+          const charging = robots.filter(r => r.state === 'CHARGING').length;
+          const active = robots.filter(r => r.state !== 'BLOCKED' && r.state !== 'CHARGING').length;
+          document.getElementById('sum-robots').textContent = robots.length;
+          document.getElementById('sum-active').textContent = active;
+          document.getElementById('sum-charging').textContent = charging;
+          document.getElementById('sum-orders').textContent = (state.orders || []).length;
+
+          const sub = document.getElementById('hdr-sub');
+          if (sub) {
+            sub.textContent = state.dashboardConnected
+              ? `${robots.length} robots live on 3D dashboard`
+              : 'Waiting for 3D dashboard tab';
+          }
+        }
+
+        function renderFleetCards() {
+          const list = document.getElementById('mobile-fleet-list');
+          if (!list) return;
+          const robots = state.fleet || [];
+          if (robots.length === 0) {
+            list.innerHTML = `<div class="card" style="color:var(--text-muted); text-align:center; padding:24px;">Open the 3D/2D Dashboard on your laptop to stream live robots here.</div>`;
+            return;
+          }
+
+          list.innerHTML = robots.map(r => {
+            const batt = Math.round(r.battery);
+            const battColor = batt > 40 ? '#10b981' : batt > 20 ? '#f59e0b' : '#ef4444';
+            const stClass = `st-${String(r.state || 'navigating').toLowerCase()}`;
+            const isBlocked = r.state === 'BLOCKED';
+            return `
+              <div class="robot-card">
+                <div class="r-top">
+                  <div class="r-id-wrap">
+                    <span class="r-tag" style="background:rgba(255,255,255,0.06); color:${esc(r.color)}; border:1px solid ${esc(r.color)}44;">${esc(r.id)}</span>
+                    <span class="r-name">${esc(r.name)}</span>
+                  </div>
+                  <span class="r-state ${stClass}">${esc(r.state)}</span>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                  <div style="display:flex; justify-content:space-between; font-size:11px; font-family:var(--font-mono);">
+                    <span style="color:var(--text-muted);">Battery ${r.state === 'CHARGING' ? '· Charging' : ''}</span>
+                    <span style="color:${battColor}; font-weight:700;">${batt}%</span>
+                  </div>
+                  <div class="batt-bar-track">
+                    <div class="batt-bar-fill" style="width:${batt}%; background:${battColor};"></div>
+                  </div>
+                </div>
+
+                <div class="r-details">
+                  <div class="r-kv">
+                    <span class="r-k">Pickup Point</span>
+                    <span class="r-v" style="color:#34d399;">${esc(r.pickupPoint || '—')}</span>
+                  </div>
+                  <div class="r-kv">
+                    <span class="r-k">Drop Point</span>
+                    <span class="r-v" style="color:#c4b5fd;">${esc(r.dropPoint || '—')}</span>
+                  </div>
+                  <div class="r-kv">
+                    <span class="r-k">Power Dock</span>
+                    <span class="r-v" style="color:#22d3ee;">${esc(r.chargingDock || 'Not docked')}</span>
+                  </div>
+                  <div class="r-kv">
+                    <span class="r-k">Current Target</span>
+                    <span class="r-v">${esc(r.targetStation || 'Idle')}</span>
+                  </div>
+                </div>
+
+                <div style="font-size:11.5px; color:var(--text-sec); display:flex; justify-content:space-between;">
+                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(r.statusReason)}</span>
+                  <span style="font-family:var(--font-mono); color:var(--text-muted); flex-shrink:0;">P${r.priority} · ${r.deliveriesCompleted} done</span>
+                </div>
+
+                <div class="r-actions">
+                  <button type="button" class="r-act-btn" onclick="window.sendRobotCmd('${esc(r.id)}','charge')">Send to Power</button>
+                  <button type="button" class="r-act-btn" onclick="window.sendRobotCmd('${esc(r.id)}','boost_priority')">Priority +1</button>
+                  <button type="button" class="r-act-btn" onclick="window.sendRobotCmd('${esc(r.id)}','${isBlocked ? 'resume' : 'stop'}')">${isBlocked ? 'Resume' : 'Pause'}</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        function renderOrders() {
+          const list = document.getElementById('mobile-orders-list');
+          if (!list) return;
+          const orders = state.orders || [];
+          if (orders.length === 0) {
+            list.innerHTML = `<div class="card" style="color:var(--text-muted); text-align:center; padding:24px;">No orders yet. Use "Assign Task" to dispatch a robot!</div>`;
+            return;
+          }
+
+          list.innerHTML = orders.map(o => {
+            const stColor = o.status === 'DELIVERED' ? '#34d399'
+              : o.status === 'DELIVERING' ? '#a78bfa'
+              : o.status === 'GOING_TO_PICKUP' ? '#38bdf8'
+              : '#fbbf24';
+            return `
+              <div class="order-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-family:var(--font-mono); font-size:12px; font-weight:700;">${esc(o.id)} · ${esc(o.assignedRobotId || o.robotId)}</span>
+                  <span style="font-family:var(--font-mono); font-size:10.5px; font-weight:700; color:${stColor};">${esc(o.status)}</span>
+                </div>
+                <div class="ord-route">
+                  <span class="ord-badge-pickup">${esc(o.pickupName || o.pickupId)}</span>
+                  <span style="color:var(--text-muted);">→</span>
+                  <span class="ord-badge-drop">${esc(o.dropoffName || o.dropoffId)}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);">
+                  <span>${o.note ? esc(o.note) : 'Standard tote dispatch'}</span>
+                  <span style="font-family:var(--font-mono);">P${o.priority}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        function renderAll() {
+          renderSummaryAndHeader();
+          renderStationSelectors();
+          renderRobotSelector();
+          renderFleetCards();
+          renderOrders();
+        }
+
+        window.sendRobotCmd = async function (robotId, action) {
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'robot_command', robotId, action }));
+          } else {
+            await fetch(apiUrl(`/api/robots/${encodeURIComponent(robotId)}/command`), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action })
+            });
+          }
+          await sendBlePayload({ type: 'robot_command', robotId, action });
+          showToast(`${robotId}: ${action} sent`);
+        };
+
+        // Submit new Pickup -> Drop task
+        document.getElementById('btn-submit-order')?.addEventListener('click', async () => {
+          const note = (document.getElementById('order-note')?.value || '').trim();
+          const stations = state.stations && state.stations.length > 0 ? state.stations : DEFAULT_STATIONS;
+          const pObj = stations.find(s => s.id === selectedPickup);
+          const dObj = stations.find(s => s.id === selectedDropoff);
+
+          const payload = {
+            robotId: selectedRobot,
+            pickupId: selectedPickup,
+            pickupName: pObj?.name || selectedPickup,
+            dropoffId: selectedDropoff,
+            dropoffName: dObj?.name || selectedDropoff,
+            priority: selectedPriority,
+            note,
+            source: bleDevice?.gatt?.connected ? 'mobile+ble' : 'mobile'
+          };
+
+          try {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'assign_order', payload }));
+            } else {
+              const res = await fetch(apiUrl('/api/orders'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              const data = await res.json();
+              if (data.order) {
+                state.orders.unshift(data.order);
+                renderAll();
+              }
+            }
+            await sendBlePayload({ type: 'assign_order', ...payload });
+            document.getElementById('order-note').value = '';
+            showToast(`Order dispatched: ${payload.pickupName} -> ${payload.dropoffName}`);
+          } catch (err) {
+            showToast('Dispatch failed: ' + (err.message || err));
+          }
+        });
+
+        // WebSocket live connection
+        function updateWsBadge(status, text) {
+          const badge = document.getElementById('ws-badge');
+          const lbl = document.getElementById('ws-label');
+          if (badge) badge.className = `pill-badge ${status}`;
+          if (lbl) lbl.textContent = text;
+        }
+
+        function connectWs() {
+          ws = new WebSocket(wsUrl('/fleet-ws?role=mobile'));
+
+          ws.onopen = () => {
+            updateWsBadge('ok', isSplitDeployment() ? 'Live Cloud' : 'Live Wi-Fi');
+          };
+
+          ws.onmessage = (event) => {
+            try {
+              const msg = JSON.parse(event.data);
+              if (msg.type === 'init_state') {
+                if (msg.fleetState) {
+                  state.fleet = msg.fleetState.fleet || [];
+                  if (msg.fleetState.stations?.length) state.stations = msg.fleetState.stations;
+                  state.dashboardConnected = !!msg.fleetState.dashboardConnected;
+                }
+                if (Array.isArray(msg.orders)) state.orders = msg.orders;
+                renderAll();
+              } else if (msg.type === 'fleet_update' && msg.fleetState) {
+                state.fleet = msg.fleetState.fleet || [];
+                if (msg.fleetState.stations?.length) state.stations = msg.fleetState.stations;
+                state.dashboardConnected = !!msg.fleetState.dashboardConnected;
+                renderAll();
+              } else if (msg.type === 'orders_update' && Array.isArray(msg.orders)) {
+                state.orders = msg.orders;
+                renderSummaryAndHeader();
+                renderOrders();
+              }
+            } catch (e) {
+              console.error('Mobile WS parse error:', e);
+            }
+          };
+
+          ws.onclose = () => {
+            updateWsBadge('err', 'Reconnecting');
+            setTimeout(connectWs, 2000);
+          };
+        }
+
+        // Web Bluetooth (BLE) Support for ESP32 / Physical Robots
+        const bleSupportTag = document.getElementById('ble-support-tag');
+        const bleDeviceInfo = document.getElementById('ble-device-info');
+        const btnBle = document.getElementById('btn-ble-connect');
+        const bleLabel = document.getElementById('ble-label');
+
+        if ('bluetooth' in navigator) {
+          if (bleSupportTag) {
+            bleSupportTag.textContent = 'Web Bluetooth Ready';
+            bleSupportTag.style.color = '#34d399';
+          }
+        } else {
+          if (bleSupportTag) {
+            bleSupportTag.textContent = 'Wi-Fi Mode (No BLE API)';
+            bleSupportTag.style.color = '#fbbf24';
+          }
+        }
+
+        async function sendBlePayload(obj) {
+          if (!bleTxChar) return;
+          try {
+            const bytes = new TextEncoder().encode(JSON.stringify(obj) + '\n');
+            await bleTxChar.writeValue(bytes);
+          } catch (err) {
+            console.warn('BLE write failed:', err);
+          }
+        }
+
+        btnBle?.addEventListener('click', async () => {
+          if (!('bluetooth' in navigator)) {
+            showToast('Web Bluetooth requires Android Chrome (HTTPS/localhost). Wi-Fi WS is active!');
+            return;
+          }
+          try {
+            bleDevice = await navigator.bluetooth.requestDevice({
+              acceptAllDevices: true,
+              optionalServices: [BLE_UART_SERVICE, 'battery_service']
+            });
+            const server = await bleDevice.gatt.connect();
+            try {
+              const service = await server.getPrimaryService(BLE_UART_SERVICE);
+              bleTxChar = await service.getCharacteristic(BLE_UART_RX);
+            } catch (_) {
+              bleTxChar = null;
+            }
+            btnBle.classList.add('connected');
+            if (bleLabel) bleLabel.textContent = 'BLE On';
+            if (bleDeviceInfo) {
+              bleDeviceInfo.innerHTML = `<span style="color:#22d3ee; font-weight:600;">Paired via Bluetooth:</span> ${esc(bleDevice.name || 'ESP32 AMR')} — tasks will also mirror over BLE.`;
+            }
+            bleDevice.addEventListener('gattserverdisconnected', () => {
+              btnBle.classList.remove('connected');
+              if (bleLabel) bleLabel.textContent = 'BLE';
+              bleTxChar = null;
+              showToast('Bluetooth device disconnected');
+            });
+            showToast(`Paired with ${bleDevice.name || 'BLE Robot'}`);
+          } catch (err) {
+            if (err?.name !== 'NotFoundError') {
+              showToast('BLE Error: ' + (err.message || err));
+            }
+          }
+        });
+
+        renderAll();
+        connectWs();
+      })();
+    </script>
+  </body>
+</html>
